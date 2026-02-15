@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Overcomer Strategy Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cultural: #E85D04;
+            --social: #219EBC;
+            --symbolic: #9D4EDD;
+            --emotional: #F72585;
+            --economic: #06A77D;
+            --digital: #4361EE;
+            --cream: #FFF9F0;
+            --dark: #1A1A1A;
+            --grey: #6B7280;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1A1A1A 0%, #2D3748 100%);
+            color: white;
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            max-width: 150px;
+            margin: 0 auto 20px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--cultural), var(--digital));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        /* Score Display */
+        .score-panel {
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--success);
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.7);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Game Selection Menu */
+        .game-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .game-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            backdrop-filter: blur(10px);
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--cultural);
+            background: rgba(255,255,255,0.15);
+        }
+
+        .game-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .game-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .game-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .game-description {
+            font-size: 0.95rem;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 15px;
+        }
+
+        .game-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .game-status.unlocked {
+            background: var(--success);
+        }
+
+        .game-status.locked {
+            background: var(--grey);
+        }
+
+        .game-status.completed {
+            background: var(--cultural);
+        }
+
+        /* Game Screen */
+        .game-screen {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .game-screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .game-header {
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .game-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .game-instructions {
+            font-size: 1.1rem;
+            color: rgba(255,255,255,0.9);
+            line-height: 1.8;
+        }
+
+        /* Drag and Drop Game */
+        .drag-drop-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .source-area, .drop-area {
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 30px;
+            min-height: 400px;
+        }
+
+        .area-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .draggable-card {
+            background: white;
+            color: var(--dark);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: grab;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .draggable-card:active {
+            cursor: grabbing;
+        }
+
+        .draggable-card.dragging {
+            opacity: 0.5;
+            transform: rotate(5deg);
+        }
+
+        .drop-slot {
+            border: 3px dashed rgba(255,255,255,0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .drop-slot.drag-over {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .drop-slot.filled {
+            border-style: solid;
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        .drop-slot.incorrect {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.2);
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .slot-label {
+            font-weight: 700;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 10px;
+        }
+
+        /* Multiple Choice */
+        .choice-container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .scenario-text {
+            background: rgba(0,0,0,0.3);
+            border-left: 4px solid var(--cultural);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+
+        .audio-player {
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .play-audio-btn {
+            background: var(--cultural);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .play-audio-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(232, 93, 4, 0.4);
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .choice-btn {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .choice-btn:hover {
+            background: rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.5);
+            transform: translateX(5px);
+        }
+
+        .choice-btn.correct {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: var(--success);
+        }
+
+        .choice-btn.incorrect {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: var(--danger);
+        }
+
+        .choice-btn.disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* Maze/Path Game */
+        .maze-container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .org-chart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .org-level {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .org-node {
+            background: rgba(255,255,255,0.1);
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 12px;
+            padding: 20px;
+            min-width: 150px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .org-node:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.05);
+        }
+
+        .org-node.current {
+            border-color: var(--cultural);
+            background: rgba(232, 93, 4, 0.2);
+            box-shadow: 0 0 30px rgba(232, 93, 4, 0.4);
+        }
+
+        .org-node.available {
+            border-color: var(--success);
+            cursor: pointer;
+        }
+
+        .org-node.locked {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .org-node.visited {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: var(--success);
+        }
+
+        .node-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .node-title {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .node-type {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* Popup/Modal */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .popup-overlay.active {
+            display: flex;
+        }
+
+        .popup {
+            background: linear-gradient(135deg, #2D3748 0%, #1A1A1A 100%);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            animation: popIn 0.4s ease-out;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .popup-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .popup-close:hover {
+            background: rgba(255,255,255,0.2);
+            transform: rotate(90deg);
+        }
+
+        .popup-icon {
+            font-size: 5rem;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .popup-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .popup-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .popup-reward {
+            background: rgba(16, 185, 129, 0.2);
+            border: 2px solid var(--success);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .popup-reward-title {
+            font-weight: 700;
+            color: var(--success);
+            margin-bottom: 10px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--cultural), var(--digital));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(232, 93, 4, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 30px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .progress-bar-bg {
+            background: rgba(255,255,255,0.1);
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, var(--cultural), var(--digital));
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 6px;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--cultural);
+            animation: confetti-fall 3s ease-out forwards;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .drag-drop-area {
+                grid-template-columns: 1fr;
+            }
+
+            .game-menu {
+                grid-template-columns: 1fr;
+            }
+
+            .score-panel {
+                flex-direction: column;
+            }
+
+            .popup {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎯 The Overcomer Strategy Games</h1>
+            <p class="subtitle">Master the art of capital conversion under pressure</p>
+        </div>
+
+        <!-- Score Panel -->
+        <div class="score-panel">
+            <div class="score-item">
+                <div class="score-value" id="total-score">0</div>
+                <div class="score-label">Total Points</div>
+            </div>
+            <div class="score-item">
+                <div class="score-value" id="games-completed">0</div>
+                <div class="score-label">Games Completed</div>
+            </div>
+            <div class="score-item">
+                <div class="score-value" id="capital-mastery">0%</div>
+                <div class="score-label">Capital Mastery</div>
+            </div>
+        </div>
+
+        <!-- Main Menu -->
+        <div id="main-menu" class="game-menu">
+            <!-- Game cards will be populated by JavaScript -->
+        </div>
+
+        <!-- Game 1: Capital Swap -->
+        <div id="game1-screen" class="game-screen">
+            <div class="game-header">
+                <h2>🎴 Game 1: The Capital Swap</h2>
+                <p class="game-instructions">
+                    You have raw assets from your life. Drag each asset to the correct Capital slot and convert it into professional language to unlock opportunities!
+                </p>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Progress</span>
+                    <span id="swap-progress">0/4 Conversions</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="swap-progress-bar"></div>
+                </div>
+            </div>
+
+            <div class="drag-drop-area">
+                <div class="source-area">
+                    <div class="area-title">📋 Your Raw Assets</div>
+                    <div id="draggable-items"></div>
+                </div>
+
+                <div class="drop-area">
+                    <div class="area-title">💼 Capital Conversion Slots</div>
+                    <div id="drop-slots"></div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="returnToMenu()">← Back to Menu</button>
+                <button class="btn btn-primary" id="check-swaps" onclick="checkCapitalSwaps()">Check My Conversions</button>
+            </div>
+        </div>
+
+        <!-- Game 2: Code-Switch Challenge -->
+        <div id="game2-screen" class="game-screen">
+            <div class="game-header">
+                <h2>🎙️ Game 2: The Code-Switch Challenge</h2>
+                <p class="game-instructions">
+                    A "Giant" (CEO/Dean) is speaking in high-level Elaborated Code. Listen carefully and choose the response that demonstrates you understand their language while proving your expertise.
+                </p>
+            </div>
+
+            <div class="choice-container">
+                <div class="audio-player">
+                    <p style="margin-bottom: 15px; font-style: italic;">"We are looking for candidates who demonstrate high-level intercultural competency and systems-thinking."</p>
+                    <button class="play-audio-btn" onclick="playGiantAudio()">
+                        🔊 Play Giant's Statement
+                    </button>
+                </div>
+
+                <div class="scenario-text" id="code-switch-scenario">
+                    <!-- Scenarios will be populated here -->
+                </div>
+
+                <div class="choices" id="code-switch-choices">
+                    <!-- Choices will be populated here -->
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="returnToMenu()">← Back to Menu</button>
+            </div>
+        </div>
+
+        <!-- Game 3: Sponsor Search (Social Capital Maze) -->
+        <div id="game3-screen" class="game-screen">
+            <div class="game-header">
+                <h2>🗺️ Game 3: The Sponsor Search</h2>
+                <p class="game-instructions">
+                    You're at the bottom of the organization. The Decision Maker is at the top. Use "Weak Ties" (Bridging Capital) strategically to reach them in just 3 moves!
+                </p>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Moves Used</span>
+                    <span id="maze-moves">0/3</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="maze-progress-bar"></div>
+                </div>
+            </div>
+
+            <div class="maze-container">
+                <div class="org-chart" id="org-chart">
+                    <!-- Org chart will be populated here -->
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="returnToMenu()">← Back to Menu</button>
+                <button class="btn btn-primary" onclick="resetMaze()">🔄 Start Over</button>
+            </div>
+        </div>
+
+        <!-- Game 4: Promotion Trap Case Study -->
+        <div id="game4-screen" class="game-screen">
+            <div class="game-header">
+                <h2>🎯 Game 4: The Promotion Trap</h2>
+                <p class="game-instructions">
+                    You've been the hardest worker for 2 years, but keep getting passed over. Navigate this real-world scenario using strategic capital conversion!
+                </p>
+            </div>
+
+            <div class="choice-container" id="promotion-trap-content">
+                <!-- Content will be populated here -->
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="returnToMenu()">← Back to Menu</button>
+            </div>
+        </div>
+
+        <!-- Game 5: Giant-Slayer Simulation (Final Exam) -->
+        <div id="game5-screen" class="game-screen">
+            <div class="game-header">
+                <h2>👑 Final Exam: The Giant-Slayer Simulation</h2>
+                <p class="game-instructions">
+                    You have £10,000 budget and 3 key connections. Navigate a high-stakes business meeting using all 6 forms of capital to secure your promotion and salary increase!
+                </p>
+            </div>
+
+            <div class="score-panel" style="margin-bottom: 30px;">
+                <div class="score-item">
+                    <div class="score-value" style="color: var(--economic)">£<span id="sim-budget">10,000</span></div>
+                    <div class="score-label">Budget Remaining</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value" style="color: var(--social)"><span id="sim-connections">3</span></div>
+                    <div class="score-label">Connections</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value" style="color: var(--emotional)"><span id="sim-stress">50</span>%</div>
+                    <div class="score-label">Stress Level</div>
+                </div>
+            </div>
+
+            <div class="choice-container" id="simulation-content">
+                <!-- Simulation content will be populated here -->
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="returnToMenu()">← Back to Menu</button>
+                <button class="btn btn-primary" onclick="restartSimulation()">🔄 Restart Simulation</button>
+            </div>
+        </div>
+
+        <!-- Popup Overlay -->
+        <div class="popup-overlay" id="popup-overlay">
+            <div class="popup">
+                <button class="popup-close" onclick="closePopup()">×</button>
+                <div class="popup-icon" id="popup-icon"></div>
+                <h3 class="popup-title" id="popup-title"></h3>
+                <div class="popup-content" id="popup-content"></div>
+                <div class="popup-reward" id="popup-reward" style="display: none;">
+                    <div class="popup-reward-title" id="reward-title"></div>
+                    <div id="reward-content"></div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="closePopup()">Continue</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let gameState = {
+            totalScore: 0,
+            gamesCompleted: 0,
+            unlockedGames: [true, false, false, false, false],
+            game1Complete: false,
+            game2Complete: false,
+            game3Complete: false,
+            game4Complete: false,
+            game5Complete: false,
+            capitalSwapsCorrect: 0,
+            mazeMoves: 0,
+            mazePosition: 'you',
+            simulationStage: 0,
+            simulationBudget: 10000,
+            simulationConnections: 3,
+            simulationStress: 50
+        };
+
+        // Game Data
+        const games = [
+            {
+                id: 1,
+                title: 'Capital Swap',
+                icon: '🎴',
+                description: 'Convert your life experiences into professional capital',
+                points: 100
+            },
+            {
+                id: 2,
+                title: 'Code-Switch Challenge',
+                icon: '🎙️',
+                description: 'Master the language of institutional giants',
+                points: 150
+            },
+            {
+                id: 3,
+                title: 'Sponsor Search',
+                icon: '🗺️',
+                description: 'Navigate organizational hierarchies using weak ties',
+                points: 200
+            },
+            {
+                id: 4,
+                title: 'Promotion Trap',
+                icon: '🎯',
+                description: 'Overcome hidden barriers to advancement',
+                points: 250
+            },
+            {
+                id: 5,
+                title: 'Giant-Slayer Simulation',
+                icon: '👑',
+                description: 'Final exam: Deploy all 6 capitals under pressure',
+                points: 500
+            }
+        ];
+
+        // Capital Swap Data
+        const capitalSwapItems = [
+            {
+                id: 1,
+                asset: 'You managed a complex schedule for three younger siblings and a part-time job.',
+                capital: 'symbolic',
+                conversion: 'Operations Management & Crisis Mitigation',
+                reward: 'Unlocks "Project Manager" Interview Level'
+            },
+            {
+                id: 2,
+                asset: 'You translated for your parents at hospital appointments and council meetings.',
+                capital: 'cultural',
+                conversion: 'Bilingual Professional with Cross-Cultural Communication Expertise',
+                reward: 'Unlocks "International Relations" Career Path'
+            },
+            {
+                id: 3,
+                asset: 'You organized a community fundraiser that raised £5,000 for local youth programs.',
+                capital: 'social',
+                conversion: 'Stakeholder Engagement & Strategic Partnership Development',
+                reward: 'Unlocks "Nonprofit Director" Opportunities'
+            },
+            {
+                id: 4,
+                asset: 'You taught yourself Python and built a budgeting app for your family.',
+                capital: 'digital',
+                conversion: 'Self-Directed Technical Learning & Product Development',
+                reward: 'Unlocks "Software Developer" Interviews'
+            }
+        ];
+
+        const capitalTypes = [
+            { id: 'cultural', name: 'Cultural Capital', color: '#E85D04', icon: '📚' },
+            { id: 'social', name: 'Social Capital', color: '#219EBC', icon: '🤝' },
+            { id: 'symbolic', name: 'Symbolic Capital', color: '#9D4EDD', icon: '👑' },
+            { id: 'digital', name: 'Digital Capital', color: '#4361EE', icon: '🌐' }
+        ];
+
+        // Code-Switch Scenarios
+        const codeSwitchScenarios = [
+            {
+                giant: '"We are looking for candidates who demonstrate high-level intercultural competency and systems-thinking."',
+                context: 'You grew up navigating multiple cultural worlds and helped your family interact with various institutions.',
+                choices: [
+                    {
+                        text: '"I\'m good with people."',
+                        correct: false,
+                        feedback: 'Too vague! This doesn\'t translate your experience into the Giant\'s language. They need PROOF of intercultural competency, not generic claims.',
+                        points: 0
+                    },
+                    {
+                        text: '"My experience navigating bureaucratic systems for my community has developed my systems-thinking and mediation skills across cultural contexts."',
+                        correct: true,
+                        feedback: 'PERFECT CODE-SWITCH! You\'ve translated "helping my family" into "systems-thinking" and "cultural mediation"—exactly what they asked for!',
+                        points: 150
+                    },
+                    {
+                        text: '"I speak three languages."',
+                        correct: false,
+                        feedback: 'Close, but incomplete. Language skills are good, but the Giant asked for intercultural COMPETENCY and SYSTEMS-THINKING. You need to connect the dots!',
+                        points: 25
+                    },
+                    {
+                        text: '"I come from a diverse background."',
+                        correct: false,
+                        feedback: 'This positions you as the "diversity hire" rather than the strategic asset. Never lead with identity—lead with CAPABILITY.',
+                        points: 0
+                    }
+                ]
+            },
+            {
+                giant: '"We need someone who can demonstrate strategic resource allocation and stakeholder management."',
+                context: 'You organized your community\'s fundraiser and managed volunteers.',
+                choices: [
+                    {
+                        text: '"I ran a charity event once."',
+                        correct: false,
+                        feedback: 'Way too casual! You\'re downplaying your expertise. The Giant won\'t see the strategic value here.',
+                        points: 0
+                    },
+                    {
+                        text: '"I orchestrated a £5,000 community initiative requiring strategic resource allocation across multiple stakeholder groups, including corporate sponsors, volunteers, and community leaders."',
+                        correct: true,
+                        feedback: 'BRILLIANT! You\'ve converted "charity event" into "orchestrated initiative" and "managing volunteers" into "stakeholder management." You\'re speaking their language now!',
+                        points: 150
+                    },
+                    {
+                        text: '"I\'m really organized and good at managing people."',
+                        correct: false,
+                        feedback: 'Generic and unsubstantiated. The Giant needs EVIDENCE of strategic resource allocation, not personality traits.',
+                        points: 0
+                    }
+                ]
+            }
+        ];
+
+        // Org Chart for Maze Game
+        const orgChartData = {
+            levels: [
+                {
+                    nodes: [
+                        { id: 'ceo', name: 'CEO', type: 'Decision Maker', icon: '👑' }
+                    ]
+                },
+                {
+                    nodes: [
+                        { id: 'vp1', name: 'VP Operations', type: 'Senior Leader', icon: '💼' },
+                        { id: 'vp2', name: 'VP Strategy', type: 'Senior Leader', icon: '📊' }
+                    ]
+                },
+                {
+                    nodes: [
+                        { id: 'manager1', name: 'Your Manager', type: 'Direct Boss (Bonding)', icon: '👔' },
+                        { id: 'manager2', name: 'Cross-Dept Manager', type: 'Weak Tie (Bridging)', icon: '🤝' },
+                        { id: 'librarian', name: 'Company Librarian', type: 'Weak Tie (Bridging)', icon: '📚' }
+                    ]
+                },
+                {
+                    nodes: [
+                        { id: 'you', name: 'You', type: 'Starting Position', icon: '⭐' }
+                    ]
+                }
+            ]
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMainMenu();
+            updateScoreDisplay();
+        });
+
+        function renderMainMenu() {
+            const menu = document.getElementById('main-menu');
+            menu.innerHTML = games.map((game, index) => {
+                const unlocked = gameState.unlockedGames[index];
+                const completed = gameState[`game${game.id}Complete`];
+                const statusClass = completed ? 'completed' : (unlocked ? 'unlocked' : 'locked');
+                const statusText = completed ? 'Completed ✓' : (unlocked ? 'Available' : 'Locked 🔒');
+
+                return `
+                    <div class="game-card ${unlocked ? '' : 'locked'}" onclick="${unlocked ? `startGame(${game.id})` : ''}">
+                        <div class="game-icon">${game.icon}</div>
+                        <div class="game-title">${game.title}</div>
+                        <div class="game-description">${game.description}</div>
+                        <div class="game-status ${statusClass}">${statusText}</div>
+                        ${completed ? `<div style="margin-top: 10px; color: var(--success);">+${game.points} points earned</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function startGame(gameId) {
+            // Hide menu
+            document.getElementById('main-menu').style.display = 'none';
+            
+            // Show game screen
+            document.getElementById(`game${gameId}-screen`).classList.add('active');
+            
+            // Initialize game-specific content
+            switch(gameId) {
+                case 1:
+                    initCapitalSwapGame();
+                    break;
+                case 2:
+                    initCodeSwitchGame();
+                    break;
+                case 3:
+                    initMazeGame();
+                    break;
+                case 4:
+                    initPromotionTrapGame();
+                    break;
+                case 5:
+                    initSimulationGame();
+                    break;
+            }
+        }
+
+        function returnToMenu() {
+            // Hide all game screens
+            document.querySelectorAll('.game-screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Show menu
+            document.getElementById('main-menu').style.display = 'grid';
+        }
+
+        function updateScoreDisplay() {
+            document.getElementById('total-score').textContent = gameState.totalScore;
+            document.getElementById('games-completed').textContent = gameState.gamesCompleted;
+            document.getElementById('capital-mastery').textContent = Math.round((gameState.gamesCompleted / 5) * 100) + '%';
+        }
+
+        // GAME 1: Capital Swap
+        function initCapitalSwapGame() {
+            const itemsContainer = document.getElementById('draggable-items');
+            const slotsContainer = document.getElementById('drop-slots');
+            
+            // Render draggable items
+            itemsContainer.innerHTML = capitalSwapItems.map(item => `
+                <div class="draggable-card" draggable="true" data-id="${item.id}" data-capital="${item.capital}">
+                    <strong>Raw Asset #${item.id}</strong>
+                    <p style="margin-top: 10px;">${item.asset}</p>
+                </div>
+            `).join('');
+            
+            // Render drop slots
+            slotsContainer.innerHTML = capitalTypes.map(type => `
+                <div>
+                    <div class="slot-label">${type.icon} ${type.name}</div>
+                    <div class="drop-slot" data-capital="${type.id}" style="border-color: ${type.color}">
+                        Drop asset here
+                    </div>
+                </div>
+            `).join('');
+            
+            // Add drag and drop event listeners
+            setupDragAndDrop();
+        }
+
+        function setupDragAndDrop() {
+            const draggables = document.querySelectorAll('.draggable-card');
+            const dropZones = document.querySelectorAll('.drop-slot');
+            
+            draggables.forEach(draggable => {
+                draggable.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', draggable.dataset.id);
+                    draggable.classList.add('dragging');
+                });
+                
+                draggable.addEventListener('dragend', () => {
+                    draggable.classList.remove('dragging');
+                });
+            });
+            
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    zone.classList.add('drag-over');
+                });
+                
+                zone.addEventListener('dragleave', () => {
+                    zone.classList.remove('drag-over');
+                });
+                
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+                    
+                    const itemId = e.dataTransfer.getData('text/plain');
+                    const draggable = document.querySelector(`[data-id="${itemId}"]`);
+                    const targetCapital = zone.dataset.capital;
+                    const itemCapital = draggable.dataset.capital;
+                    
+                    // Clear previous content
+                    if (zone.classList.contains('filled')) {
+                        const oldItem = zone.querySelector('.draggable-card');
+                        if (oldItem) {
+                            document.getElementById('draggable-items').appendChild(oldItem);
+                        }
+                    }
+                    
+                    // Add item to slot
+                    zone.innerHTML = '';
+                    zone.appendChild(draggable);
+                    zone.classList.add('filled');
+                    
+                    // Store the drop for checking later
+                    zone.dataset.itemId = itemId;
+                });
+            });
+        }
+
+        function checkCapitalSwaps() {
+            const dropZones = document.querySelectorAll('.drop-slot');
+            let correctCount = 0;
+            let totalDropped = 0;
+            
+            dropZones.forEach(zone => {
+                if (zone.classList.contains('filled')) {
+                    totalDropped++;
+                    const itemId = zone.dataset.itemId;
+                    const item = capitalSwapItems.find(i => i.id == itemId);
+                    const targetCapital = zone.dataset.capital;
+                    
+                    if (item && item.capital === targetCapital) {
+                        correctCount++;
+                        zone.classList.remove('incorrect');
+                        
+                        // Show success popup for this item
+                        showConversionPopup(item);
+                    } else {
+                        zone.classList.add('incorrect');
+                    }
+                }
+            });
+            
+            // Update progress
+            gameState.capitalSwapsCorrect = correctCount;
+            document.getElementById('swap-progress').textContent = `${correctCount}/4 Conversions`;
+            document.getElementById('swap-progress-bar').style.width = (correctCount / 4 * 100) + '%';
+            
+            // Check if game is complete
+            if (correctCount === 4 && !gameState.game1Complete) {
+                completeGame(1, 100);
+            } else if (totalDropped < 4) {
+                showPopup('⚠️', 'Not Complete Yet', 'Please drag all 4 assets to capital slots before checking!', null);
+            } else if (correctCount < 4) {
+                showPopup('❌', 'Some Conversions Are Incorrect', `You got ${correctCount} out of 4 correct. The incorrect ones are highlighted in red. Try repositioning them!`, null);
+            }
+        }
+
+        function showConversionPopup(item) {
+            const capitalType = capitalTypes.find(c => c.id === item.capital);
+            showPopup(
+                capitalType.icon,
+                'Perfect Conversion! ✓',
+                `<strong>Original:</strong> ${item.asset}<br><br>
+                 <strong>Converted to:</strong> ${item.conversion}`,
+                {
+                    title: '🎁 Reward Unlocked!',
+                    content: item.reward
+                }
+            );
+        }
+
+        // GAME 2: Code-Switch Challenge
+        function initCodeSwitchGame() {
+            let currentScenario = 0;
+            
+            function loadScenario() {
+                const scenario = codeSwitchScenarios[currentScenario];
+                document.getElementById('code-switch-scenario').innerHTML = `
+                    <strong>Context:</strong> ${scenario.context}
+                `;
+                
+                document.getElementById('code-switch-choices').innerHTML = scenario.choices.map((choice, index) => `
+                    <button class="choice-btn" onclick="selectCodeSwitchChoice(${currentScenario}, ${index})">
+                        <strong>Option ${String.fromCharCode(65 + index)}:</strong> ${choice.text}
+                    </button>
+                `).join('');
+            }
+            
+            loadScenario();
+            
+            window.selectCodeSwitchChoice = function(scenarioIndex, choiceIndex) {
+                const scenario = codeSwitchScenarios[scenarioIndex];
+                const choice = scenario.choices[choiceIndex];
+                const buttons = document.querySelectorAll('#code-switch-choices .choice-btn');
+                
+                // Disable all buttons
+                buttons.forEach(btn => btn.classList.add('disabled'));
+                
+                // Mark selected
+                if (choice.correct) {
+                    buttons[choiceIndex].classList.add('correct');
+                    showPopup(
+                        '🎉',
+                        'Perfect Code-Switch!',
+                        choice.feedback,
+                        {
+                            title: `+${choice.points} Points!`,
+                            content: 'You\'ve mastered the art of translating your experience into institutional language!'
+                        }
+                    );
+                    
+                    gameState.totalScore += choice.points;
+                    updateScoreDisplay();
+                    
+                    // Move to next scenario or complete game
+                    setTimeout(() => {
+                        currentScenario++;
+                        if (currentScenario < codeSwitchScenarios.length) {
+                            loadScenario();
+                        } else if (!gameState.game2Complete) {
+                            completeGame(2, 150);
+                        }
+                    }, 3000);
+                } else {
+                    buttons[choiceIndex].classList.add('incorrect');
+                    showPopup(
+                        '❌',
+                        'Not Quite Right',
+                        choice.feedback + `<br><br><strong>Points earned:</strong> ${choice.points}`,
+                        null
+                    );
+                    
+                    if (choice.points > 0) {
+                        gameState.totalScore += choice.points;
+                        updateScoreDisplay();
+                    }
+                    
+                    // Allow retry after 3 seconds
+                    setTimeout(() => {
+                        buttons.forEach(btn => btn.classList.remove('disabled'));
+                        buttons[choiceIndex].classList.remove('incorrect');
+                    }, 3000);
+                }
+            };
+        }
+
+        function playGiantAudio() {
+            // In a real implementation, this would play actual audio
+            // For now, we'll show a visual indication
+            const btn = event.target;
+            btn.textContent = '🔊 Playing...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                btn.textContent = '🔊 Play Giant\'s Statement';
+                btn.disabled = false;
+            }, 3000);
+        }
+
+        // GAME 3: Maze Game
+        function initMazeGame() {
+            gameState.mazeMoves = 0;
+            gameState.mazePosition = 'you';
+            renderOrgChart();
+            updateMazeProgress();
+        }
+
+        function renderOrgChart() {
+            const chart = document.getElementById('org-chart');
+            chart.innerHTML = orgChartData.levels.map((level, levelIndex) => `
+                <div class="org-level">
+                    ${level.nodes.map(node => {
+                        const isCurrent = node.id === gameState.mazePosition;
+                        const isAvailable = canReachNode(node.id);
+                        const isVisited = hasVisitedNode(node.id);
+                        const classes = `org-node ${isCurrent ? 'current' : ''} ${isAvailable && !isCurrent ? 'available' : ''} ${!isAvailable && !isCurrent && !isVisited ? 'locked' : ''} ${isVisited && !isCurrent ? 'visited' : ''}`;
+                        
+                        return `
+                            <div class="${classes}" onclick="${isAvailable && !isCurrent ? `moveToNode('${node.id}')` : ''}">
+                                <div class="node-icon">${node.icon}</div>
+                                <div class="node-title">${node.name}</div>
+                                <div class="node-type">${node.type}</div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `).join('');
+        }
+
+        function canReachNode(nodeId) {
+            const current = gameState.mazePosition;
+            
+            // Define valid connections (bridging ties)
+            const connections = {
+                'you': ['manager2', 'librarian'], // Can only reach weak ties, not direct boss
+                'manager2': ['vp1'],
+                'librarian': ['vp2'],
+                'vp1': ['ceo'],
+                'vp2': ['ceo']
+            };
+            
+            return connections[current]?.includes(nodeId) || false;
+        }
+
+        function hasVisitedNode(nodeId) {
+            // Track visited nodes based on game state
+            if (nodeId === 'you') return true;
+            if (gameState.mazeMoves >= 1 && ['manager2', 'librarian'].includes(nodeId)) return true;
+            if (gameState.mazeMoves >= 2 && ['vp1', 'vp2'].includes(nodeId)) return true;
+            if (gameState.mazeMoves >= 3 && nodeId === 'ceo') return true;
+            return false;
+        }
+
+        window.moveToNode = function(nodeId) {
+            if (!canReachNode(nodeId)) return;
+            
+            gameState.mazeMoves++;
+            gameState.mazePosition = nodeId;
+            
+            // Get node info
+            const node = orgChartData.levels.flat().find(level => 
+                level.nodes?.find(n => n.id === nodeId)
+            )?.nodes.find(n => n.id === nodeId) || 
+            orgChartData.levels.reduce((acc, level) => {
+                const found = level.nodes.find(n => n.id === nodeId);
+                return found || acc;
+            }, null);
+            
+            // Show move feedback
+            let feedback = '';
+            if (nodeId === 'manager2' || nodeId === 'librarian') {
+                feedback = '✅ Smart move! You chose a WEAK TIE (Bridging Capital) instead of your direct boss. This gives you access to different networks!';
+            } else if (nodeId === 'vp1' || nodeId === 'vp2') {
+                feedback = '🎯 Excellent! You\'ve reached a senior leader through your weak tie connection. One more strategic move to reach the CEO!';
+            } else if (nodeId === 'ceo') {
+                feedback = '🏆 VICTORY! You reached the Decision Maker in 3 moves using only weak ties. This is the power of Bridging Capital!';
+                if (!gameState.game3Complete) {
+                    setTimeout(() => completeGame(3, 200), 1500);
+                }
+            }
+            
+            showPopup('🗺️', 'Move Success!', feedback, null);
+            
+            renderOrgChart();
+            updateMazeProgress();
+        };
+
+        function updateMazeProgress() {
+            document.getElementById('maze-moves').textContent = `${gameState.mazeMoves}/3`;
+            document.getElementById('maze-progress-bar').style.width = (gameState.mazeMoves / 3 * 100) + '%';
+        }
+
+        function resetMaze() {
+            gameState.mazeMoves = 0;
+            gameState.mazePosition = 'you';
+            renderOrgChart();
+            updateMazeProgress();
+        }
+
+        // GAME 4: Promotion Trap
+        function initPromotionTrapGame() {
+            const content = document.getElementById('promotion-trap-content');
+            let stage = 0;
+            
+            const stages = [
+                {
+                    title: 'The Situation',
+                    text: `You've been at the firm for 2 years. You're the hardest worker on the team—always first in, last out, delivering exceptional results. But promotion time comes, and once again, you're passed over.<br><br>The promotion goes to James, who spends more time "playing golf" with the boss than actually working.<br><br><strong>What's happening here?</strong>`,
+                    choices: [
+                        { text: 'The system is just unfair', correct: false, feedback: 'While there may be unfairness, this mindset keeps you stuck. An Overcomer identifies the SPECIFIC capital gap and acts strategically.' },
+                        { text: 'I need to work even harder', correct: false, feedback: 'You\'re already the hardest worker! More effort won\'t solve this. The issue isn\'t your work ethic—it\'s your capital strategy.' },
+                        { text: 'I\'m missing Social Capital with decision-makers and Symbolic Capital (visibility)', correct: true, feedback: '🎯 CORRECT AUDIT! James has bonding capital with the boss (golf = relationship building). You have the skills but lack visibility and sponsorship. Now let\'s FIX this!' }
+                    ]
+                },
+                {
+                    title: 'The Strategic Response',
+                    text: `You've identified the gap: <strong>Social Capital</strong> (relationship with decision-makers) and <strong>Symbolic Capital</strong> (recognition of your expertise).<br><br>You could try to "play golf" with the boss, but that's their game. Instead, you're going to use <strong>Digital Capital</strong> to bypass the local gatekeeper.<br><br><strong>Your move:</strong> Write a LinkedIn article about a major problem you recently solved at work. Tag relevant industry leaders and the Managing Director (your boss's boss).<br><br>What happens next?`,
+                    choices: [
+                        { text: 'Nothing changes, I should just quit', correct: false, feedback: 'Defeatist mindset! Digital Capital creates visibility beyond your immediate boss. Keep reading...' },
+                        { text: 'My boss gets angry that I went "above their head"', correct: false, feedback: 'Actually, you didn\'t go to their boss directly—you posted public thought leadership. This creates EXTERNAL PRESSURE for recognition without violating hierarchy.' },
+                        { text: 'The Managing Director sees my post, is impressed, and asks your boss about you', correct: true, feedback: '💡 EXACTLY! You\'ve created "external sponsorship" that puts pressure on your boss to recognize you. This is strategic capital conversion!' }
+                    ]
+                },
+                {
+                    title: 'The Result',
+                    text: `Your LinkedIn post gets traction. The Managing Director shares it and mentions you in a company-wide meeting.<br><br>Suddenly, your boss is under pressure to explain why their "star performer" (according to the MD) hasn't been promoted.<br><br>Two weeks later, you're offered the promotion.<br><br><strong>What did you learn?</strong>`,
+                    choices: [
+                        { text: 'Working hard is enough if you\'re patient', correct: false, feedback: 'No! You were patient for 2 years and it got you nowhere. Strategic capital conversion accelerated your promotion.' },
+                        { text: 'You need to play political games to get ahead', correct: false, feedback: 'Not politics—STRATEGY. You didn\'t manipulate anyone; you demonstrated expertise publicly and bypassed a gatekeeper.' },
+                        { text: 'You can convert one form of capital (Digital) to create another (Social/Symbolic) and bypass gatekeepers', correct: true, feedback: '🏆 MASTERY! This is the Overcomer Strategy: Use Digital Capital to create Symbolic Capital (public recognition), which generates Social Capital (MD\'s attention), which forces Economic Capital (promotion).' }
+                    ]
+                }
+            ];
+            
+            function loadStage() {
+                const currentStage = stages[stage];
+                content.innerHTML = `
+                    <div class="scenario-text">
+                        <h3 style="margin-bottom: 15px;">${currentStage.title}</h3>
+                        <p style="margin-bottom: 20px;">${currentStage.text}</p>
+                    </div>
+                    <div class="choices">
+                        ${currentStage.choices.map((choice, index) => `
+                            <button class="choice-btn" onclick="selectPromotionChoice(${index})">
+                                ${choice.text}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+            }
+            
+            window.selectPromotionChoice = function(choiceIndex) {
+                const currentStage = stages[stage];
+                const choice = currentStage.choices[choiceIndex];
+                const buttons = document.querySelectorAll('.choices .choice-btn');
+                
+                buttons.forEach(btn => btn.classList.add('disabled'));
+                
+                if (choice.correct) {
+                    buttons[choiceIndex].classList.add('correct');
+                    showPopup('✅', 'Correct Analysis!', choice.feedback, null);
+                    
+                    gameState.totalScore += 50;
+                    updateScoreDisplay();
+                    
+                    setTimeout(() => {
+                        stage++;
+                        if (stage < stages.length) {
+                            loadStage();
+                        } else if (!gameState.game4Complete) {
+                            completeGame(4, 250);
+                        }
+                    }, 3000);
+                } else {
+                    buttons[choiceIndex].classList.add('incorrect');
+                    showPopup('❌', 'Not Quite', choice.feedback, null);
+                    
+                    setTimeout(() => {
+                        buttons.forEach(btn => btn.classList.remove('disabled'));
+                        buttons[choiceIndex].classList.remove('incorrect');
+                    }, 3000);
+                }
+            };
+            
+            loadStage();
+        }
+
+        // GAME 5: Giant-Slayer Simulation
+        function initSimulationGame() {
+            gameState.simulationStage = 0;
+            gameState.simulationBudget = 10000;
+            gameState.simulationConnections = 3;
+            gameState.simulationStress = 50;
+            
+            updateSimulationDisplay();
+            loadSimulationStage();
+        }
+
+        function loadSimulationStage() {
+            const content = document.getElementById('simulation-content');
+            const stage = gameState.simulationStage;
+            
+            const stages = [
+                {
+                    title: '🚪 Entering the Boardroom (Cultural Capital)',
+                    text: 'You walk into the boardroom for your big pitch. There are 5 board members. Some are in suits, one is in a polo shirt. There\'s coffee and pastries on the table.<br><br>You need to "scan the room" and decide how to position yourself.',
+                    choices: [
+                        { 
+                            text: 'Sit down immediately and start eating pastries while waiting',
+                            correct: false,
+                            feedback: 'Too casual! This signals you don\'t understand boardroom etiquette. Stress increases!',
+                            effects: { stress: 20 }
+                        },
+                        { 
+                            text: 'Shake hands with each board member, use their titles, offer a warm greeting, then wait to be invited to sit',
+                            correct: true,
+                            feedback: '✅ Perfect cultural capital! You\'ve shown you understand institutional habitus (boardroom norms). The board members look impressed.',
+                            effects: { stress: -10 }
+                        },
+                        { 
+                            text: 'Immediately launch into your pitch before anyone speaks',
+                            correct: false,
+                            feedback: 'Too aggressive! You\'ve violated the "hidden curriculum" of professional meetings. The board looks uncomfortable. Stress increases!',
+                            effects: { stress: 15 }
+                        }
+                    ]
+                },
+                {
+                    title: '😰 Mid-Pitch Microaggression (Emotional Capital)',
+                    text: 'You\'re halfway through your pitch when one board member interrupts: "This is interesting, but do you really have the EXPERIENCE for a role at this level?"<br><br>Your stress is rising. You feel the sting of the dismissal. What do you do?',
+                    choices: [
+                        { 
+                            text: 'React immediately: "I absolutely have the experience! Did you not hear my credentials?"',
+                            correct: false,
+                            feedback: 'Emotional reactivity! You\'ve lost composure. The board sees you as defensive, not confident. Stress skyrockets!',
+                            effects: { stress: 30, connections: -1 }
+                        },
+                        { 
+                            text: 'Use the Two-Minute Pause: Breathe, then respond calmly: "That\'s a fair question. Let me walk you through the strategic outcomes I\'ve delivered..."',
+                            correct: true,
+                            feedback: '🎯 EMOTIONAL CAPITAL MASTERY! You paused, regulated your response, and reframed with evidence. The board member nods. Stress decreases!',
+                            effects: { stress: -20 }
+                        },
+                        { 
+                            text: 'Shut down and say nothing, just continue with your pitch',
+                            correct: false,
+                            feedback: 'Passive avoidance. The question hangs in the air unanswered, creating doubt. Your stress stays high.',
+                            effects: { stress: 10 }
+                        }
+                    ]
+                },
+                {
+                    title: '🤝 Spotting the Sponsor (Social Capital)',
+                    text: 'Your pitch is wrapping up. You notice one board member (Sarah) has been nodding enthusiastically throughout. Another (Michael) asked the tough question earlier but now looks thoughtful.<br><br>The CEO will make the final call on salary. Do you leave quietly, or make a strategic move?',
+                    choices: [
+                        { 
+                            text: 'Leave immediately after the pitch ends',
+                            correct: false,
+                            feedback: 'Missed opportunity! You had a potential sponsor (Sarah) right there. Social capital requires strategic relationship-building.',
+                            effects: { connections: 0 }
+                        },
+                        { 
+                            text: 'Whisper to Sarah as you leave: "I\'d value your backing when the CEO discusses this role with the board."',
+                            correct: true,
+                            feedback: '🤝 SPONSOR ACTIVATED! Sarah smiles and says, "I\'ll make sure your contributions are highlighted." You\'ve gained a powerful ally!',
+                            effects: { connections: 1 }
+                        },
+                        { 
+                            text: 'Ask the whole room: "So, who here thinks I deserve this promotion?"',
+                            correct: false,
+                            feedback: 'Way too direct! You\'ve put everyone on the spot awkwardly. This isn\'t how sponsors work. You need private, strategic asks.',
+                            effects: { connections: -1, stress: 10 }
+                        }
+                    ]
+                },
+                {
+                    title: '💻 The Digital Anchor (Digital Capital)',
+                    text: 'You go home after the pitch. To seal the deal, you need to stay top-of-mind while they deliberate.<br><br>What\'s your move?',
+                    choices: [
+                        { 
+                            text: 'Do nothing and wait for their decision',
+                            correct: false,
+                            feedback: 'Passive! You\'re not leveraging digital capital to reinforce your pitch. Others might fill the gap.',
+                            effects: {}
+                        },
+                        { 
+                            text: 'Post a LinkedIn article summarizing your project\'s strategic impact and tag the board members',
+                            correct: true,
+                            feedback: '🌐 DIGITAL AUTHORITY ACTIVATED! The board sees your thought leadership and public demonstration of expertise. Your symbolic capital just increased!',
+                            effects: { budget: -500 } // Invested in professional photos/content
+                        },
+                        { 
+                            text: 'Send each board member a personal email thanking them',
+                            correct: false,
+                            feedback: 'Polite but not strategic. Emails are private; LinkedIn is public PROOF of your expertise. You needed symbolic capital, not just courtesy.',
+                            effects: {}
+                        }
+                    ]
+                },
+                {
+                    title: '💰 The Final Negotiation (Economic Capital)',
+                    text: 'The CEO calls. They\'re offering you the role! But... at your CURRENT salary. No increase.<br><br>You feel the pressure to accept immediately. What do you do?',
+                    choices: [
+                        { 
+                            text: 'Accept immediately - at least I got the promotion!',
+                            correct: false,
+                            feedback: '❌ DEFICIT MINDSET! You\'ve left money on the table. The role has more responsibility—you deserve compensation for that. You\'ve accepted less than your worth.',
+                            effects: { budget: 0 }
+                        },
+                        { 
+                            text: 'Use Emotional Capital to stay calm, then state: "Based on the strategic value demonstrated and market rate for this role, I\'m looking for £X."',
+                            correct: true,
+                            feedback: '👑 SOVEREIGNTY UNLOCKED! You regulated your emotions, stated your worth confidently, and negotiated from a place of value—not desperation. The CEO agrees to negotiate!',
+                            effects: { budget: 15000 } // Salary increase
+                        },
+                        { 
+                            text: 'Get angry: "That\'s insulting! I deserve more!"',
+                            correct: false,
+                            feedback: 'Emotional reactivity loses you leverage. The CEO withdraws the offer entirely. You\'ve burned the bridge.',
+                            effects: { budget: -10000, connections: -2 }
+                        }
+                    ]
+                }
+            ];
+            
+            if (stage < stages.length) {
+                const currentStage = stages[stage];
+                content.innerHTML = `
+                    <div class="scenario-text">
+                        <h3 style="margin-bottom: 15px;">${currentStage.title}</h3>
+                        <p style="margin-bottom: 20px;">${currentStage.text}</p>
+                    </div>
+                    <div class="choices">
+                        ${currentStage.choices.map((choice, index) => `
+                            <button class="choice-btn" onclick="selectSimulationChoice(${index})">
+                                ${choice.text}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                // Show final results
+                showFinalResults();
+            }
+        }
+
+        window.selectSimulationChoice = function(choiceIndex) {
+            const stages = [
+                {
+                    title: '🚪 Entering the Boardroom (Cultural Capital)',
+                    choices: [
+                        { 
+                            correct: false,
+                            feedback: 'Too casual! This signals you don\'t understand boardroom etiquette. Stress increases!',
+                            effects: { stress: 20 }
+                        },
+                        { 
+                            correct: true,
+                            feedback: '✅ Perfect cultural capital! You\'ve shown you understand institutional habitus (boardroom norms). The board members look impressed.',
+                            effects: { stress: -10 }
+                        },
+                        { 
+                            correct: false,
+                            feedback: 'Too aggressive! You\'ve violated the "hidden curriculum" of professional meetings. The board looks uncomfortable. Stress increases!',
+                            effects: { stress: 15 }
+                        }
+                    ]
+                },
+                {
+                    title: '😰 Mid-Pitch Microaggression (Emotional Capital)',
+                    choices: [
+                        { 
+                            correct: false,
+                            feedback: 'Emotional reactivity! You\'ve lost composure. The board sees you as defensive, not confident. Stress skyrockets!',
+                            effects: { stress: 30, connections: -1 }
+                        },
+                        { 
+                            correct: true,
+                            feedback: '🎯 EMOTIONAL CAPITAL MASTERY! You paused, regulated your response, and reframed with evidence. The board member nods. Stress decreases!',
+                            effects: { stress: -20 }
+                        },
+                        { 
+                            correct: false,
+                            feedback: 'Passive avoidance. The question hangs in the air unanswered, creating doubt. Your stress stays high.',
+                            effects: { stress: 10 }
+                        }
+                    ]
+                },
+                {
+                    title: '🤝 Spotting the Sponsor (Social Capital)',
+                    choices: [
+                        { 
+                            correct: false,
+                            feedback: 'Missed opportunity! You had a potential sponsor (Sarah) right there. Social capital requires strategic relationship-building.',
+                            effects: { connections: 0 }
+                        },
+                        { 
+                            correct: true,
+                            feedback: '🤝 SPONSOR ACTIVATED! Sarah smiles and says, "I\'ll make sure your contributions are highlighted." You\'ve gained a powerful ally!',
+                            effects: { connections: 1 }
+                        },
+                        { 
+                            correct: false,
+                            feedback: 'Way too direct! You\'ve put everyone on the spot awkwardly. This isn\'t how sponsors work. You need private, strategic asks.',
+                            effects: { connections: -1, stress: 10 }
+                        }
+                    ]
+                },
+                {
+                    title: '💻 The Digital Anchor (Digital Capital)',
+                    choices: [
+                        { 
+                            correct: false,
+                            feedback: 'Passive! You\'re not leveraging digital capital to reinforce your pitch. Others might fill the gap.',
+                            effects: {}
+                        },
+                        { 
+                            correct: true,
+                            feedback: '🌐 DIGITAL AUTHORITY ACTIVATED! The board sees your thought leadership and public demonstration of expertise. Your symbolic capital just increased!',
+                            effects: { budget: -500 }
+                        },
+                        { 
+                            correct: false,
+                            feedback: 'Polite but not strategic. Emails are private; LinkedIn is public PROOF of your expertise. You needed symbolic capital, not just courtesy.',
+                            effects: {}
+                        }
+                    ]
+                },
+                {
+                    title: '💰 The Final Negotiation (Economic Capital)',
+                    choices: [
+                        { 
+                            correct: false,
+                            feedback: '❌ DEFICIT MINDSET! You\'ve left money on the table. The role has more responsibility—you deserve compensation for that. You\'ve accepted less than your worth.',
+                            effects: { budget: 0 }
+                        },
+                        { 
+                            correct: true,
+                            feedback: '👑 SOVEREIGNTY UNLOCKED! You regulated your emotions, stated your worth confidently, and negotiated from a place of value—not desperation. The CEO agrees to negotiate!',
+                            effects: { budget: 15000 }
+                        },
+                        { 
+                            correct: false,
+                            feedback: 'Emotional reactivity loses you leverage. The CEO withdraws the offer entirely. You\'ve burned the bridge.',
+                            effects: { budget: -10000, connections: -2 }
+                        }
+                    ]
+                }
+            ];
+            
+            const currentStage = stages[gameState.simulationStage];
+            const choice = currentStage.choices[choiceIndex];
+            const buttons = document.querySelectorAll('.choices .choice-btn');
+            
+            buttons.forEach(btn => btn.classList.add('disabled'));
+            
+            // Apply effects
+            if (choice.effects.stress) {
+                gameState.simulationStress = Math.max(0, Math.min(100, gameState.simulationStress + choice.effects.stress));
+            }
+            if (choice.effects.connections) {
+                gameState.simulationConnections = Math.max(0, gameState.simulationConnections + choice.effects.connections);
+            }
+            if (choice.effects.budget) {
+                gameState.simulationBudget += choice.effects.budget;
+            }
+            
+            updateSimulationDisplay();
+            
+            if (choice.correct) {
+                buttons[choiceIndex].classList.add('correct');
+                showPopup('✅', 'Excellent Strategy!', choice.feedback, null);
+                gameState.totalScore += 100;
+                updateScoreDisplay();
+            } else {
+                buttons[choiceIndex].classList.add('incorrect');
+                showPopup('⚠️', 'Suboptimal Choice', choice.feedback, null);
+            }
+            
+            setTimeout(() => {
+                gameState.simulationStage++;
+                loadSimulationStage();
+            }, 3000);
+        };
+
+        function updateSimulationDisplay() {
+            document.getElementById('sim-budget').textContent = gameState.simulationBudget.toLocaleString();
+            document.getElementById('sim-connections').textContent = gameState.simulationConnections;
+            document.getElementById('sim-stress').textContent = gameState.simulationStress;
+        }
+
+        function showFinalResults() {
+            const content = document.getElementById('simulation-content');
+            
+            let outcome = '';
+            let outcomeClass = '';
+            let points = 0;
+            
+            if (gameState.simulationStress > 70) {
+                outcome = '😰 BURNOUT: You completed the simulation but your stress levels were too high. You need to build more Emotional Capital!';
+                outcomeClass = 'danger';
+                points = 100;
+            } else if (gameState.simulationConnections < 2) {
+                outcome = '🤷 ISOLATED: You made it through but have too few sponsors. Build more Social Capital!';
+                outcomeClass = 'warning';
+                points = 200;
+            } else if (gameState.simulationBudget < 12000) {
+                outcome = '💸 UNDERPAID: You got the role but left money on the table. Master Economic negotiation!';
+                outcomeClass = 'warning';
+                points = 300;
+            } else {
+                outcome = '👑 SOVEREIGNTY ACHIEVED! You navigated the entire simulation with strategic capital deployment. You\'re a true Overcomer!';
+                outcomeClass = 'success';
+                points = 500;
+                
+                if (!gameState.game5Complete) {
+                    completeGame(5, points);
+                    createConfetti();
+                }
+            }
+            
+            content.innerHTML = `
+                <div class="scenario-text" style="background: rgba(16, 185, 129, 0.1); border-color: var(--${outcomeClass});">
+                    <h2 style="margin-bottom: 20px;">🎬 Simulation Complete!</h2>
+                    <h3 style="margin-bottom: 20px;">${outcome}</h3>
+                    
+                    <div style="margin: 30px 0;">
+                        <strong>Final Stats:</strong><br>
+                        💰 Final Budget: £${gameState.simulationBudget.toLocaleString()}<br>
+                        🤝 Connections: ${gameState.simulationConnections}<br>
+                        😰 Stress Level: ${gameState.simulationStress}%<br>
+                        🏆 Points Earned: ${points}
+                    </div>
+                    
+                    <p style="margin-top: 20px; font-size: 1.1rem;">
+                        <strong>Key Lesson:</strong> The Overcomer doesn't just work hard—they work STRATEGICALLY, converting and deploying their capitals at the right moments to overcome institutional giants!
+                    </p>
+                </div>
+            `;
+        }
+
+        function restartSimulation() {
+            initSimulationGame();
+        }
+
+        // Utility Functions
+        function completeGame(gameId, points) {
+            gameState[`game${gameId}Complete`] = true;
+            gameState.gamesCompleted++;
+            gameState.totalScore += points;
+            
+            // Unlock next game
+            if (gameId < 5) {
+                gameState.unlockedGames[gameId] = true;
+            }
+            
+            updateScoreDisplay();
+            createConfetti();
+            
+            showPopup(
+                '🏆',
+                `Game ${gameId} Complete!`,
+                `Congratulations! You've mastered this challenge and earned <strong>${points} points</strong>!`,
+                {
+                    title: gameId < 5 ? '🔓 Next Game Unlocked!' : '👑 All Games Complete!',
+                    content: gameId < 5 ? 
+                        `You can now play: ${games[gameId].title}` : 
+                        'You\'ve completed all Overcomer Strategy Games! You\'re ready to slay giants in the real world!'
+                }
+            );
+            
+            setTimeout(() => {
+                returnToMenu();
+                renderMainMenu();
+            }, 5000);
+        }
+
+        function showPopup(icon, title, content, reward) {
+            document.getElementById('popup-icon').textContent = icon;
+            document.getElementById('popup-title').textContent = title;
+            document.getElementById('popup-content').innerHTML = content;
+            
+            if (reward) {
+                document.getElementById('popup-reward').style.display = 'block';
+                document.getElementById('reward-title').textContent = reward.title;
+                document.getElementById('reward-content').textContent = reward.content;
+            } else {
+                document.getElementById('popup-reward').style.display = 'none';
+            }
+            
+            document.getElementById('popup-overlay').classList.add('active');
+        }
+
+        function closePopup() {
+            document.getElementById('popup-overlay').classList.remove('active');
+        }
+
+        function createConfetti() {
+            const colors = ['#E85D04', '#219EBC', '#9D4EDD', '#F72585', '#06A77D', '#4361EE'];
+            const count = 50;
+            
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 30);
+            }
+        }
+
+        // Close popup when clicking overlay
+        document.getElementById('popup-overlay').addEventListener('click', (e) => {
+            if (e.target.id === 'popup-overlay') {
+                closePopup();
+            }
+        });
+    </script>
+</body>
+</html>
